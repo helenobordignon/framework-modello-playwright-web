@@ -1,0 +1,43 @@
+name: Test E2E
+
+on:
+  # push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recupera il codice
+        uses: actions/checkout@v4
+
+      - name: Configura Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installa le dipendenze
+        run: npm ci
+
+      - name: Installa Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verifica tipi e stile
+        run: |
+          npm run check-types
+          npm run lint
+          npm run format:check
+
+      - name: Esegue gli scenari
+        run: npm test
+
+      - name: Carica report ed evidenze
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporti-e2e
+          path: |
+            reports/
+            test-results/
+          if-no-files-found: ignore
